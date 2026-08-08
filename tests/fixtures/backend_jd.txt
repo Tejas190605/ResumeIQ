@@ -1,0 +1,16 @@
+Role: Senior Backend Python Engineer
+Location: San Francisco, CA
+
+About the Role:
+We are looking for a Senior Backend Engineer to build high-performance APIs and microservices.
+
+Responsibilities:
+- Architect and develop scalable web services using Python, FastAPI, and Django.
+- Design relational database schemas in PostgreSQL and manage caching layer with Redis.
+- Build CI/CD pipelines with Docker, Kubernetes, and AWS deployment automation.
+- Ensure security best practices, write automated unit testing, and mentor team members.
+
+Requirements:
+- 4+ years of professional backend software development experience in Python.
+- Deep expertise in PostgreSQL, REST APIs, Redis, Docker, and Kubernetes.
+- Solid background in AWS cloud infrastructure and microservices architecture.

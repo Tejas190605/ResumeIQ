@@ -1,0 +1,13 @@
+Role: Senior AI / Machine Learning Engineer
+Location: New York, NY
+
+Responsibilities:
+- Build and deploy state-of-the-art Natural Language Processing (NLP) models and LLM applications.
+- Train transformer models with PyTorch, Hugging Face, and spaCy.
+- Develop RAG pipelines using vector databases (ChromaDB, Pinecone).
+- Deploy containerized model APIs using FastAPI, Docker, and AWS.
+
+Requirements:
+- 3+ years experience building ML/NLP applications in Python.
+- Strong knowledge of PyTorch, Transformers, scikit-learn, spaCy, and RAG architectures.
+- Hands-on experience with Docker, Vector Databases, and REST APIs.

@@ -1,0 +1,29 @@
+Alex Morgan
+San Francisco, CA | alex.morgan@example.com | (555) 234-5678 | linkedin.com/in/alexmorgan-dev | github.com/alexmorgan
+
+SUMMARY
+Results-oriented Senior Full-Stack Software Engineer with 5+ years of experience designing, building, and deploying scalable web applications and microservices. Expert in Python, TypeScript, React, PostgreSQL, Docker, and AWS cloud infrastructure.
+
+TECHNICAL SKILLS
+Languages: Python, TypeScript, JavaScript, SQL, HTML5, CSS3, Go
+Frontend: React, Next.js, Redux, Tailwind CSS, GraphQL, REST API
+Backend: Node.js, FastAPI, Django, Express.js, PostgreSQL, Redis, MongoDB
+DevOps & Cloud: AWS (EC2, S3, ECS), Docker, Kubernetes, CI/CD, Terraform, Git, Linux
+
+PROFESSIONAL EXPERIENCE
+TechScale Solutions — Senior Full-Stack Engineer
+San Francisco, CA | 2022 – Present
+• Architected and deployed microservices using Python FastAPI and React, serving 120,000 active monthly users.
+• Reduced database query latency by 42% in PostgreSQL by implementing Redis caching and indexing strategies.
+• Engineered automated CI/CD deployment pipelines with Docker, Kubernetes, and GitHub Actions, cutting release deployment times from 45 minutes to 8 minutes.
+• Mentored 4 junior software engineers and led sprint planning in an Agile software development lifecycle.
+
+CloudNative Apps — Full-Stack Developer
+Austin, TX | 2019 – 2022
+• Built responsive single-page web applications using React, Redux, and Node.js.
+• Integrated RESTful APIs and GraphQL endpoints for real-time data visualization dashboards.
+• Implemented OAuth2 and JWT authentication mechanisms to secure user API endpoints against OWASP vulnerabilities.
+
+EDUCATION
+Bachelor of Science in Computer Science
+University of Texas at Austin | Graduated 2019

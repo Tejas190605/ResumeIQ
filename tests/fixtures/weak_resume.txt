@@ -1,0 +1,11 @@
+John Doe
+Email: john.doe@example.com
+
+Summary:
+Helped out with various web development tasks and assisted the team with coding.
+
+Experience:
+Assisted software developers with building websites.
+Worked on fixing bug issues in HTML and JavaScript.
+Participated in daily team meetings.
+Handled basic database updates.

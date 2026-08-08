@@ -1,0 +1,25 @@
+Dr. Samantha Chen
+New York, NY | samantha.chen@example.com | (555) 987-6543 | linkedin.com/in/sam-chen-ai
+
+PROFESSIONAL PROFILE
+Senior AI / Machine Learning Scientist with 6 years of expertise in NLP, Computer Vision, Deep Learning, and Large Language Models. Proven track record of deploying PyTorch, TensorFlow, spaCy, and RAG architectures to production.
+
+SKILLS
+ML & AI: Machine Learning, Deep Learning, Natural Language Processing, Computer Vision, LLMs, Transformers, RAG, PyTorch, TensorFlow, scikit-learn, spaCy, Hugging Face
+Data & Analytics: Python, R, Pandas, NumPy, SQL, Spark, Data Visualization, Plotly, ETL
+Infrastructure: Docker, AWS, MLflow, Vector Databases, ChromaDB, Git
+
+EXPERIENCE
+AI Research Labs — Senior Machine Learning Engineer
+New York, NY | 2021 – Present
+• Developed and fine-tuned transformer NLP models using PyTorch and Hugging Face, achieving 94.2% F1 score on domain entity recognition.
+• Implemented Retrieval-Augmented Generation (RAG) pipelines with vector databases (ChromaDB), reducing LLM hallucination rate by 38%.
+• Scaled model inference API endpoints using FastAPI and Docker on AWS cloud servers.
+
+Data Insights Inc — Data Scientist
+Boston, MA | 2018 – 2021
+• Built predictive classification algorithms using scikit-learn and Pandas, boosting customer retention by 18%.
+• Processed 10TB+ unstructured text datasets with PySpark and spaCy NLP pipeline.
+
+EDUCATION
+Ph.D. in Computer Science (Artificial Intelligence) — MIT | 2018

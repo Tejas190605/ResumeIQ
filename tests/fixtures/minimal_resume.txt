@@ -1,0 +1,4 @@
+Jane Smith
+Email: jane.smith@example.com
+
+Software Developer with experience in Python and SQL.

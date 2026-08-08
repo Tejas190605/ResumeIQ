@@ -1,0 +1,95 @@
+"""
+LinkedIn Profile Optimization Engine.
+"""
+
+from services.gemini_service import is_gemini_available, generate_gemini_response
+
+
+def generate_linkedin_optimization(
+    current_headline: str,
+    about_text: str,
+    top_skills: list[str],
+    target_role: str = "Software Engineer",
+) -> dict:
+    """
+    Generate tailored LinkedIn profile optimizations including headlines, About section, and checklist.
+    """
+    skills_str = ", ".join(top_skills[:8]) if top_skills else "Python, React, System Design, SQL"
+
+    # Default rule-based headline options
+    default_headlines = [
+        f"{target_role} | {skills_str} | Building Scalable Systems",
+        f"Software Engineer & Developer | Specializing in {top_skills[0] if top_skills else 'Python'} & Modern Web Tech",
+        f"Passionate {target_role} | Focused on Performance, Quality Code & Problem Solving",
+    ]
+
+    default_about = (
+        f"I am a {target_role} dedicated to designing and building robust software applications. "
+        f"Core technical expertise includes {skills_str}. "
+        f"Always eager to collaborate on complex technical challenges and continuous learning."
+    )
+
+    if is_gemini_available():
+        prompt = f"""
+Current LinkedIn Headline: "{current_headline}"
+Current About Section: "{about_text}"
+Top Candidate Skills: {skills_str}
+Target Role: "{target_role}"
+
+Generate:
+1. Three catchy, keyword-optimized LinkedIn Headlines (separated by lines). Avoid generic buzzwords like "passionate visionary".
+2. An engaging 3-paragraph LinkedIn About section written in first-person ("I").
+
+Format output as JSON:
+{{
+  "headlines": ["...", "...", "..."],
+  "about": "..."
+}}
+"""
+        res = generate_gemini_response(prompt)
+        if res and "headlines" in res:
+            try:
+                import json, re
+                match = re.search(r"\{.*\}", res, re.DOTALL)
+                if match:
+                    parsed = json.loads(match.group(0))
+                    return {
+                        "headlines": parsed.get("headlines", default_headlines),
+                        "about": parsed.get("about", default_about),
+                        "top_skills_to_add": top_skills[:10],
+                        "checklist": get_linkedin_checklist(),
+                    }
+            except Exception:
+                pass
+
+    return {
+        "headlines": default_headlines,
+        "about": default_about,
+        "top_skills_to_add": top_skills[:10],
+        "checklist": get_linkedin_checklist(),
+    }
+
+
+def generate_linkedin_headline(target_role: str, top_skills: list[str]) -> str:
+    """Generate a single optimized headline string."""
+    res = generate_linkedin_optimization("", "", top_skills, target_role)
+    headlines = res.get("headlines", [])
+    return headlines[0] if headlines else f"{target_role} | Software Development & Cloud Systems"
+
+
+def generate_linkedin_about(target_role: str, top_skills: list[str], parsed_data: dict = None) -> str:
+    """Generate an optimized About section string."""
+    res = generate_linkedin_optimization("", "", top_skills, target_role)
+    return res.get("about", f"Dedicated {target_role} specializing in modern software development and cloud architecture.")
+
+
+def get_linkedin_checklist() -> list[dict]:
+    """Return standard LinkedIn profile optimization checklist."""
+    return [
+        {"item": "Professional Headshot & Custom Banner", "status": "Recommended"},
+        {"item": "Keyword-Rich Headline (Include target job title & key skills)", "status": "Essential"},
+        {"item": "First-Person About Section (Highlight impact & tech stack)", "status": "Essential"},
+        {"item": "Add 5+ Featured Skills matching job posting", "status": "Essential"},
+        {"item": "Custom LinkedIn URL (e.g., linkedin.com/in/first-last)", "status": "Recommended"},
+        {"item": "Attach Github & Project Links in Featured section", "status": "Recommended"},
+    ]

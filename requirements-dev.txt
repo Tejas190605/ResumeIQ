@@ -1,0 +1,4 @@
+# ResumeIQ Development & QA Dependencies
+# Install with: pip install -r requirements-dev.txt
+
+playwright>=1.40.0
