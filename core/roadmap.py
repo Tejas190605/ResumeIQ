@@ -7,10 +7,16 @@ def generate_career_roadmap(current_skills: set, missing_skills_dict: dict, targ
     """
     Generate structured multi-stage career learning path to bridge skill gaps.
     """
-    high_missing = missing_skills_dict.get("high", [])
-    med_missing = missing_skills_dict.get("medium", [])
-    low_missing = missing_skills_dict.get("low", [])
-    all_missing = high_missing + med_missing + low_missing
+    if isinstance(missing_skills_dict, list):
+        high_missing = missing_skills_dict[:3]
+        med_missing = missing_skills_dict[3:6]
+        low_missing = missing_skills_dict[6:]
+    elif isinstance(missing_skills_dict, dict):
+        high_missing = missing_skills_dict.get("high", [])
+        med_missing = missing_skills_dict.get("medium", [])
+        low_missing = missing_skills_dict.get("low", [])
+    else:
+        high_missing, med_missing, low_missing = [], [], []
 
     stages = []
 

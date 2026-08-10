@@ -4,13 +4,21 @@ Skill gap analysis & keyword intelligence engine.
 
 import re
 from core.skills import extract_skills_from_text, normalize_skill_name
-from utils.constants import SKILL_TAXONOMY
+from utils.constants import SKILL_TAXONOMY, SKILL_ALIASES
 
 
 STOP_KEYWORDS = {
     "the", "and", "or", "for", "with", "candidate", "work", "team", "experience",
     "job", "role", "company", "opportunity", "ability", "skill", "skills", "year", "years"
 }
+
+
+def safe_skill_pattern(skill: str) -> str:
+    """Build a regex pattern with boundary checks that safely handles parenthetical & non-alphanumeric skill names."""
+    escaped = re.escape(skill.lower())
+    prefix = r"\b" if (skill and re.match(r"\w", skill[0])) else ""
+    suffix = r"\b" if (skill and re.match(r"\w", skill[-1])) else ""
+    return prefix + escaped + suffix
 
 
 def analyze_skill_gap(resume_skills: set, jd_text: str) -> dict:
@@ -31,9 +39,9 @@ def analyze_skill_gap(resume_skills: set, jd_text: str) -> dict:
     low_priority = []
 
     for skill in missing_skills_set:
-        skill_lower = skill.lower()
-        occurrences = len(re.findall(r"\b" + re.escape(skill_lower) + r"\b", jd_text_lower))
-        is_in_reqs = bool(re.search(r"(?:requirements|qualifications|must have|essential).*" + re.escape(skill_lower), jd_text_lower, re.DOTALL))
+        pattern = safe_skill_pattern(skill)
+        occurrences = len(re.findall(pattern, jd_text_lower))
+        is_in_reqs = bool(re.search(r"(?:requirements|qualifications|must have|essential).*" + pattern, jd_text_lower, re.DOTALL))
 
         if occurrences >= 2 or is_in_reqs:
             high_priority.append((skill, occurrences))
@@ -63,12 +71,26 @@ def analyze_skill_gap(resume_skills: set, jd_text: str) -> dict:
     }
 
 
+def get_skill_alias_patterns(skill: str) -> list[str]:
+    """
+    Get all alias variations for a canonical skill name to ensure keyword matrix
+    matches variations like 'REST API', 'REST APIs', 'RESTful API', 'RESTful APIs'.
+    """
+    skill_clean = skill.strip().lower()
+    aliases = [skill_clean]
+    for alias, canonical in SKILL_ALIASES.items():
+        if canonical.lower() == skill_clean and alias.lower() not in ("go", "c", "r", "rest"):
+            aliases.append(alias.lower())
+    return list(set(aliases))
+
+
 def extract_keyword_matrix(resume_text: str, jd_text: str) -> list[dict]:
     """
     Extract key terms from JD and check presence/representation in resume text.
     Filters out generic stop words and returns formatted matrix list.
     """
     jd_skills_data = extract_skills_from_text(jd_text)
+    resume_skills_set = extract_skills_from_text(resume_text)["flat_skills"]
     matrix = []
     resume_lower = resume_text.lower()
 
@@ -77,12 +99,15 @@ def extract_keyword_matrix(resume_text: str, jd_text: str) -> list[dict]:
             if skill.lower() in STOP_KEYWORDS:
                 continue
 
-            pattern = r"\b" + re.escape(skill.lower()) + r"\b"
-            count = len(re.findall(pattern, resume_lower))
+            alias_list = get_skill_alias_patterns(skill)
+            count = 0
+            for alias in alias_list:
+                pattern = safe_skill_pattern(alias)
+                count += len(re.findall(pattern, resume_lower))
             
-            if count >= 2:
+            if count >= 2 or (count >= 1 and skill in resume_skills_set):
                 status = "Present"
-            elif count == 1:
+            elif count == 1 or skill in resume_skills_set:
                 status = "Weakly Represented"
             else:
                 status = "Missing"

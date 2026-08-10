@@ -28,14 +28,28 @@ def rewrite_bullet_point(original_bullet: str, jd_text: str = "") -> dict:
         # Fallback rewrite logic using deterministic strong action verbs
         words = original_bullet.strip().split()
         first_word = words[0].lower() if words else ""
-        
-        # Simple rule-based improvement
-        if first_word in ["helped", "assisted", "worked"]:
-            improved = "Collaborated on " + " ".join(words[1:]) + " [Add measurable result if available]"
+        rest_text = " ".join(words[1:]) if len(words) > 1 else ""
+
+        verb_upgrades = {
+            "developed": "Architected and deployed",
+            "built": "Engineered and shipped",
+            "worked": "Collaborated on",
+            "helped": "Spearheaded improvements in",
+            "assisted": "Contributed to engineering of",
+            "made": "Designed and implemented",
+            "created": "Pioneered development of",
+            "wrote": "Authored and optimized",
+        }
+
+        if first_word in verb_upgrades:
+            improved = f"{verb_upgrades[first_word]} {rest_text}"
         elif not first_word.endswith("ed"):
-            improved = "Engineered " + original_bullet[0].lower() + original_bullet[1:]
+            improved = f"Engineered {original_bullet[0].lower()}{original_bullet[1:]}"
         else:
-            improved = original_bullet + " [Add quantitative metric]"
+            improved = original_bullet
+
+        if not any(char.isdigit() or char == "%" for char in improved):
+            improved += " [Add quantitative impact, e.g., throughput, latency, or % efficiency]"
 
         return {
             "original": original_bullet,

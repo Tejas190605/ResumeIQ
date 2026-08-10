@@ -5,6 +5,36 @@ LinkedIn Profile Optimization Engine.
 from services.gemini_service import is_gemini_available, generate_gemini_response
 
 
+def _normalize_skills(raw_skills) -> list[str]:
+    """
+    Defensively normalize any input into a clean list[str] of unique skills.
+    Handles list, tuple, set, dict keys, None, empty, strings, and non-string items safely.
+    """
+    if not raw_skills:
+        return []
+
+    cleaned = []
+    seen = set()
+
+    if isinstance(raw_skills, (list, tuple, set)):
+        items = list(raw_skills)
+    elif isinstance(raw_skills, dict):
+        items = [k for k in raw_skills.keys() if isinstance(k, str)]
+    elif isinstance(raw_skills, str):
+        items = [s.strip() for s in raw_skills.split(",") if s.strip()]
+    else:
+        return []
+
+    for item in items:
+        if isinstance(item, str) and item.strip():
+            s = item.strip()
+            if s.lower() not in seen:
+                seen.add(s.lower())
+                cleaned.append(s)
+
+    return cleaned
+
+
 def generate_linkedin_optimization(
     current_headline: str,
     about_text: str,
@@ -14,6 +44,7 @@ def generate_linkedin_optimization(
     """
     Generate tailored LinkedIn profile optimizations including headlines, About section, and checklist.
     """
+    top_skills = _normalize_skills(top_skills)
     skills_str = ", ".join(top_skills[:8]) if top_skills else "Python, React, System Design, SQL"
 
     # Default rule-based headline options
@@ -72,6 +103,7 @@ Format output as JSON:
 
 def generate_linkedin_headline(target_role: str, top_skills: list[str]) -> str:
     """Generate a single optimized headline string."""
+    top_skills = _normalize_skills(top_skills)
     res = generate_linkedin_optimization("", "", top_skills, target_role)
     headlines = res.get("headlines", [])
     return headlines[0] if headlines else f"{target_role} | Software Development & Cloud Systems"
@@ -79,6 +111,7 @@ def generate_linkedin_headline(target_role: str, top_skills: list[str]) -> str:
 
 def generate_linkedin_about(target_role: str, top_skills: list[str], parsed_data: dict = None) -> str:
     """Generate an optimized About section string."""
+    top_skills = _normalize_skills(top_skills)
     res = generate_linkedin_optimization("", "", top_skills, target_role)
     return res.get("about", f"Dedicated {target_role} specializing in modern software development and cloud architecture.")
 

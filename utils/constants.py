@@ -75,6 +75,11 @@ SKILL_ALIASES = {
     "rest": "REST API",
     "restful": "REST API",
     "rest api": "REST API",
+    "rest apis": "REST API",
+    "restful api": "REST API",
+    "restful apis": "REST API",
+    "aws lambda": "AWS Lambda",
+    "lambda": "AWS Lambda",
     "graphql": "GraphQL",
     "ci/cd": "CI/CD",
     "cicd": "CI/CD",
@@ -95,14 +100,14 @@ SKILL_TAXONOMY = {
     ],
     "Backend": [
         "Node.js", "Express.js", "FastAPI", "Django", "Flask", "Spring Boot", "ASP.NET",
-        "Ruby on Rails", "NestJS", "Microservices", "REST API", "GraphQL", "gRPC", "WebSockets"
+        "Ruby on Rails", "NestJS", "Microservices", "REST API", "GraphQL", "gRPC", "WebSockets", "AWS Lambda"
     ],
     "Databases": [
         "PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "DynamoDB", "Cassandra",
         "Elasticsearch", "Firebase", "Supabase", "Neo4j", "MariaDB", "Snowflake"
     ],
     "Cloud Platforms": [
-        "Amazon Web Services (AWS)", "Google Cloud Platform (GCP)", "Microsoft Azure",
+        "Amazon Web Services (AWS)", "AWS Lambda", "Google Cloud Platform (GCP)", "Microsoft Azure",
         "DigitalOcean", "Heroku", "Vercel", "Netlify", "Cloudflare"
     ],
     "DevOps & Infrastructure": [

@@ -12,17 +12,29 @@ def build_career_dna_radar(ats_results: dict, parsed_resume: dict):
     Summarizes candidate dimensions: Technical Skills, Experience Relevance, Projects,
     ATS Keywords, Communication, Role Alignment.
     """
-    breakdown = ats_results.get("breakdown", {})
-    b_analysis = parsed_resume.get("bullet_analysis", {})
+    if not isinstance(ats_results, dict):
+        ats_results = {}
+    if not isinstance(parsed_resume, dict):
+        parsed_resume = {}
 
-    tech_score = breakdown.get("Skill Match", 75.0)
-    exp_score = breakdown.get("Experience Relevance", 70.0)
-    kw_score = breakdown.get("Keyword Coverage", 80.0)
-    role_align = ats_results.get("overall_score", 78.0)
+    breakdown = ats_results.get("breakdown")
+    if not isinstance(breakdown, dict):
+        breakdown = {}
+
+    b_analysis = parsed_resume.get("bullet_analysis")
+    if not isinstance(b_analysis, dict):
+        b_analysis = {}
+
+    tech_score = float(breakdown.get("Skill Match", 75.0) or 0.0)
+    exp_score = float(breakdown.get("Experience Relevance", 70.0) or 0.0)
+    kw_score = float(breakdown.get("Keyword Coverage", 80.0) or 0.0)
+    role_align = float(ats_results.get("overall_score", 78.0) or 0.0)
     
     # Derive project and communication scores from bullet metrics and sections
-    proj_score = min(100.0, float(b_analysis.get("quantified_ratio", 20.0) * 2.0 + 40.0))
-    comm_score = min(100.0, float(b_analysis.get("strong_verb_ratio", 40.0) + 30.0))
+    q_ratio = float(b_analysis.get("quantified_ratio", 20.0) or 0.0)
+    v_ratio = float(b_analysis.get("strong_verb_ratio", 40.0) or 0.0)
+    proj_score = max(0.0, min(100.0, float(q_ratio * 2.0 + 40.0)))
+    comm_score = max(0.0, min(100.0, float(v_ratio + 30.0)))
 
     dimensions = ["Technical Skills", "Experience Fit", "Project Quality", "ATS Keywords", "Communication", "Role Alignment"]
     values = [tech_score, exp_score, proj_score, kw_score, comm_score, role_align]
@@ -44,7 +56,7 @@ def build_career_dna_radar(ats_results: dict, parsed_resume: dict):
     fig.update_layout(
         polar=dict(
             radialaxis=dict(visible=True, range=[0, 100], color="#667085", gridcolor="rgba(255,255,255,0.08)", showticklabels=False),
-            angularaxis=dict(color="#F7F8FA", gridcolor="rgba(255,255,255,0.08)", font=dict(family="Manrope", size=12)),
+            angularaxis=dict(color="#F7F8FA", gridcolor="rgba(255,255,255,0.08)", tickfont=dict(family="Manrope", size=12)),
             bgcolor="rgba(0,0,0,0)",
         ),
         paper_bgcolor="rgba(0,0,0,0)",
