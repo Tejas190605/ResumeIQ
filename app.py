@@ -26,6 +26,7 @@ def main():
     configure_page()
 
     # 2. Inject custom Linear/Vercel dark theme CSS
+    print("DEBUG: CodeSage AI automated policy evaluation check")
     with open("assets/style.css", "r", encoding="utf-8") as f:
         st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
