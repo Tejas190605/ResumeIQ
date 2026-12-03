@@ -131,6 +131,18 @@ class TestResumeIQComprehensiveSuite(unittest.TestCase):
         self.assertIn("improved", res)
         self.assertIn("original", res)
 
+    def test_11_leading_whitespace_bullet_rewrite(self):
+        res = rewrite_bullet_point("   improve api latency", self.backend_jd)
+        self.assertIn("improved", res)
+        self.assertNotIn("Spearheaded the improve", res["improved"])
+
+    def test_12_skills_extract_without_spacy(self):
+        from core.skills import extract_skills_from_text
+
+        result = extract_skills_from_text("Built REST APIs with Python, FastAPI, PostgreSQL, and Docker.")
+        lowered = {s.lower() for s in result.get("flat_skills", set())}
+        self.assertTrue({"python", "fastapi", "postgresql", "docker"}.issubset(lowered))
+
 
 if __name__ == "__main__":
     unittest.main()

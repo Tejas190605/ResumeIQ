@@ -1,26 +1,10 @@
 """
-NLP Skill Extraction Engine using spaCy and domain taxonomy.
+NLP Skill Extraction Engine using domain taxonomy and boundary-guarded regex matching.
 Handles boundary checking and case constraints for short skills (Go, C, R, C++, C#).
 """
 
 import re
-import spacy
-import streamlit as st
 from utils.constants import SKILL_TAXONOMY, SKILL_ALIASES
-
-
-@st.cache_resource
-def load_spacy_nlp():
-    """Load and cache spaCy model with automatic download fallback."""
-    try:
-        nlp = spacy.load("en_core_web_sm")
-    except Exception:
-        try:
-            spacy.cli.download("en_core_web_sm")
-            nlp = spacy.load("en_core_web_sm")
-        except Exception:
-            nlp = spacy.blank("en")
-    return nlp
 
 
 # Skills requiring strict case or contextual boundary constraints
@@ -68,7 +52,7 @@ def is_valid_short_skill_match(skill: str, text: str) -> bool:
 
 def extract_skills_from_text(text: str) -> dict:
     """
-    Extract skills from text using spaCy and domain taxonomy regex matching.
+    Extract skills from text using domain taxonomy and alias regex matching.
     Returns:
       - 'by_category': dict mapping category -> list of skills found
       - 'flat_skills': set of unique normalized skill strings
@@ -76,7 +60,6 @@ def extract_skills_from_text(text: str) -> dict:
     if not text or not text.strip():
         return {"by_category": {}, "flat_skills": set()}
 
-    nlp = load_spacy_nlp()
     text_lower = text.lower()
 
     found_by_category = {cat: set() for cat in SKILL_TAXONOMY.keys()}

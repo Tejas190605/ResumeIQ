@@ -17,7 +17,7 @@ def render_footer():
                     <strong style="color: #A1A1AA;">ResumeIQ</strong> — Intelligent Resume & Career Optimization Platform
                 </p>
                 <p style="font-size: 12px; margin: 0;">
-                    Combining spaCy NLP, SentenceTransformers, Deterministic ATS Scoring, and Gemini AI.
+                    Combining Taxonomy Skill NLP, SentenceTransformers, Deterministic ATS Scoring, and Optional Gemini AI.
                 </p>
             </div>
             """

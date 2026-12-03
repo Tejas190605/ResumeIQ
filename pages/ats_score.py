@@ -50,9 +50,10 @@ def render_ats_score_page():
             sample_breakdown = {
                 "Skill Match": 90.0,
                 "Keyword Coverage": 84.0,
-                "Semantic Fit": 88.0,
+                "Semantic Relevance": 88.0,
+                "Section Completeness": 90.0,
                 "Experience Relevance": 82.0,
-                "Resume Formatting": 92.0,
+                "Formatting Quality": 92.0,
             }
             st.plotly_chart(build_score_breakdown_bar(sample_breakdown), use_container_width=True)
 
@@ -60,11 +61,11 @@ def render_ats_score_page():
             st.markdown("### Sample Signal Telemetry")
             m1, m2 = st.columns(2)
             with m1:
-                render_metric_card("Keyword Fit", "84%", "30% weight factor", icon_name="signal", color="#4F80FF")
-                render_metric_card("Semantic Alignment", "88%", "20% weight factor", icon_name="spark", color="#A78BFA")
+                render_metric_card("Keyword Coverage", "84%", "25% weight factor", icon_name="signal", color="#4F80FF")
+                render_metric_card("Semantic Relevance", "88%", "20% weight factor", icon_name="spark", color="#A78BFA")
             with m2:
-                render_metric_card("Skill Match", "90%", "35% weight factor", icon_name="node", color="#2DD4A8")
-                render_metric_card("Format Quality", "92%", "15% weight factor", icon_name="document", color="#F7F8FA")
+                render_metric_card("Skill Match", "90%", "25% weight factor", icon_name="node", color="#2DD4A8")
+                render_metric_card("Formatting & Structure", "91%", "30% combined (10/10/10)", icon_name="document", color="#F7F8FA")
 
             st.markdown("<br>", unsafe_allow_html=True)
             st.markdown("### Sample Score Drivers")

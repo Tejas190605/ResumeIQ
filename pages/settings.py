@@ -46,13 +46,22 @@ def render_settings_page():
         unsafe_allow_html=True,
     )
 
+    from core.embeddings import load_embedding_model
+    from utils.constants import SKILL_TAXONOMY, SKILL_ALIASES
+
+    unique_skills = {s for skills in SKILL_TAXONOMY.values() for s in skills}
+    embed_model = load_embedding_model()
+    embed_status = "✓ SentenceTransformers Active" if embed_model is not None else "⚠ SentenceTransformers Fallback"
+    embed_color = "#22C55E" if embed_model is not None else "#F59E0B"
+    embed_detail = "all-MiniLM-L6-v2 embeddings loaded" if embed_model is not None else "Model offline — using 50.0 fallback"
+
     col1, col2 = st.columns(2)
     with col1:
         st.markdown(
-            """
+            f"""
             <div style="background: #18181B; border: 1px solid #27272A; border-radius: 10px; padding: 14px;">
-                <div style="font-size: 13px; color: #22C55E; font-weight: 700;">✓ spaCy NLP Engine</div>
-                <div style="font-size: 12px; color: #A1A1AA; margin-top: 4px;">en_core_web_sm model loaded</div>
+                <div style="font-size: 13px; color: #22C55E; font-weight: 700;">✓ Taxonomy Skill Engine</div>
+                <div style="font-size: 12px; color: #A1A1AA; margin-top: 4px;">{len(unique_skills)} canonical skills across {len(SKILL_TAXONOMY)} domains ({len(SKILL_ALIASES)} aliases)</div>
             </div>
             """,
             unsafe_allow_html=True,
@@ -60,10 +69,10 @@ def render_settings_page():
 
     with col2:
         st.markdown(
-            """
+            f"""
             <div style="background: #18181B; border: 1px solid #27272A; border-radius: 10px; padding: 14px;">
-                <div style="font-size: 13px; color: #22C55E; font-weight: 700;">✓ SentenceTransformers</div>
-                <div style="font-size: 12px; color: #A1A1AA; margin-top: 4px;">all-MiniLM-L6-v2 embeddings active</div>
+                <div style="font-size: 13px; color: {embed_color}; font-weight: 700;">{embed_status}</div>
+                <div style="font-size: 12px; color: #A1A1AA; margin-top: 4px;">{embed_detail}</div>
             </div>
             """,
             unsafe_allow_html=True,

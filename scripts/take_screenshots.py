@@ -8,15 +8,8 @@ import time
 import sys
 from playwright.sync_api import sync_playwright
 
-DEFAULT_BRAIN_DIR = r"C:\Users\tejas\.gemini\antigravity-ide\brain\eb313997-43ba-4d27-96a7-6df0dfdcbef4"
 REPO_DOCS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "docs", "screenshots"))
-
-if os.getenv("ARTIFACT_DIR"):
-    ARTIFACT_DIR = os.getenv("ARTIFACT_DIR")
-elif os.path.exists(DEFAULT_BRAIN_DIR):
-    ARTIFACT_DIR = DEFAULT_BRAIN_DIR
-else:
-    ARTIFACT_DIR = REPO_DOCS_DIR
+ARTIFACT_DIR = os.getenv("ARTIFACT_DIR") or REPO_DOCS_DIR
 
 
 def assert_no_raw_html_leakage(page):

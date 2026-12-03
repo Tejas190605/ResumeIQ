@@ -2,7 +2,7 @@
 
 > **AI-Powered Resume Analysis, ATS Scoring, Skill Gap Intelligence, and Career Roadmap Optimization.**
 
-ResumeIQ is a high-performance career intelligence platform built with Python, Streamlit, spaCy NLP, SentenceTransformers semantic embeddings, an explainable 100-point deterministic ATS scoring engine, and optional Google Gemini Generative AI.
+ResumeIQ analyzes PDF and DOCX resumes against target job descriptions using boundary-guarded skill taxonomy matching, `SentenceTransformers` (`all-MiniLM-L6-v2`) semantic similarity, a transparent weighted ATS readiness formula, and optional Google Gemini rewriting with deterministic offline fallbacks.
 
 ---
 
@@ -21,19 +21,19 @@ ResumeIQ is a high-performance career intelligence platform built with Python, S
 | LinkedIn Profile Optimizer | Career Metro Subway Line |
 | :---: | :---: |
 | ![LinkedIn Optimizer](docs/screenshots/05_linkedin_optimizer.png) | ![Career Roadmap](docs/screenshots/06_career_roadmap.png) |
-| *Headline, About Section & Profile Card Preview* | *Connected 5-Stage Career Metro Learning Path* |
+| *Headline, About Section & Profile Card Preview* | *3-Phase Career Metro Learning Path* |
 
 ---
 
 ## ⚡ Core Features
 
-- **📄 Robust Document Parsing**: Parses PDF (`pdfplumber`) and Word DOCX (`python-docx`, `docx2txt`) resumes, extracting contact details, experience, education, skills, and bullet point metrics.
-- **🔍 spaCy NLP Skill Engine**: Automatically extracts skills and normalizes aliases (`JS` → `JavaScript`, `Postgres` → `PostgreSQL`, `K8s` → `Kubernetes`) across 300+ technical and soft skills in 14 domains.
-- **🧠 SentenceTransformers Semantic Matching**: Employs `all-MiniLM-L6-v2` embeddings to measure deep contextual similarity between candidate experience bullets and job description requirements.
-- **🎯 Explainable 100-Point ATS Engine**: Computes a deterministic readiness score across Keyword Coverage (25%), Skill Fit (25%), Semantic Alignment (20%), Section Completeness (10%), Experience Relevance (10%), and Formatting Quality (10%).
-- **✨ AI Bullet & Summary Optimizer**: Enhances bullet points into high-impact action statements with strict anti-hallucination guardrails (NEVER invents metrics, titles, or dates) and interactive diff viewer.
+- **📄 Document Parsing**: Parses PDF (`pdfplumber`) and Word DOCX (`python-docx`, `docx2txt`) resumes in memory, extracting contact details, experience, education, skills, and bullet point metrics.
+- **🔍 Taxonomy & Alias Skill Engine**: Extracts and normalizes aliases (`JS` → `JavaScript`, `Postgres` → `PostgreSQL`, `K8s` → `Kubernetes`) across **161 unique canonical skills** in **14 domains** (with **54 aliases** and boundary guards for short names like `Go`, `C`, `R`).
+- **🧠 SentenceTransformers Semantic Matching**: Employs `all-MiniLM-L6-v2` embeddings to measure contextual similarity between candidate text/sections and job description requirements (with a `50.0` baseline fallback when offline).
+- **🎯 Explainable 100-Point ATS Engine**: Computes a project-defined readiness estimate across Keyword Coverage (25%), Skill Match (25%), Semantic Relevance (20%), Section Completeness (10%), Experience Relevance (10%), and Formatting Quality (10%).
+- **✨ AI Bullet & Summary Optimizer**: Enhances bullet points with anti-hallucination prompt guardrails and interactive diff preview, falling back to deterministic action-verb upgrades when `GEMINI_API_KEY` is unset.
 - **💼 LinkedIn Profile Console**: Generates targeted headlines, About sections, and featured skill recommendations with live profile card preview.
-- **🗺️ Connected Career Roadmap**: Visualizes a 5-stage Metro subway line guiding candidates step-by-step from baseline skills to target role mastery with milestone projects.
+- **🗺️ Career Metro Roadmap**: Visualizes a 3-phase learning roadmap framed by start and target role milestones.
 
 ---
 
@@ -49,7 +49,7 @@ Target Resume (PDF/DOCX)  +  Target Job Description (Text)
                              │
                              ▼
  ┌────────────────────────────────────────────────────────┐
- │    2. spaCy NLP Extraction & Alias Normalization       │
+ │    2. Taxonomy Regex Extraction & Alias Normalization   │
  └───────────────────────────┬────────────────────────────┘
                              │
                              ▼
@@ -82,19 +82,19 @@ Target Resume (PDF/DOCX)  +  Target Job Description (Text)
 
 ### Weighted Formula Breakdown:
 
-- **Keyword Coverage (25%)**: Exact & fuzzy keyword frequency matching across target job requirements.
-- **Skill Fit (25%)**: Ratio of required target skills present in extracted resume skills.
-- **Semantic Alignment (20%)**: Cosine similarity of text embeddings calculated via `all-MiniLM-L6-v2`.
-- **Section Completeness (10%)**: Presence of standard resume sections (Contact, Summary, Experience, Education, Skills).
-- **Experience Relevance (10%)**: Match between experience bullet terminology and target job duties.
-- **Formatting Quality (10%)**: Penalties for unquantified bullets, ultra-short text, or missing contact info.
+- **Keyword Coverage (25%)**: Uses `skill_coverage_pct` (percentage of target JD taxonomy skills detected in the resume).
+- **Skill Match (25%)**: Ratio of matched JD skills adjusted by a penalty (`0.4` per missing high-priority skill).
+- **Semantic Relevance (20%)**: Cosine similarity of full resume vs. JD embeddings via `all-MiniLM-L6-v2`.
+- **Section Completeness (10%)**: Weighted check across Summary, Experience, Education, Skills, and Contact info.
+- **Experience Relevance (10%)**: Semantic similarity between extracted Experience section and JD (falls back to overall similarity).
+- **Formatting Quality (10%)**: Base score plus bonuses for target length (`250–800` words), quantified bullets (`>= 25%`), and strong action verbs (`>= 40%`).
 
 ---
 
 ## 🛠️ Technology Stack
 
 - **Frontend & App Framework**: Streamlit, Custom HTML/CSS design system
-- **Natural Language Processing**: spaCy (`en_core_web_sm`), Regex taxonomy matching
+- **Skill & Keyword NLP**: Boundary-guarded regex taxonomy (`161` canonical skills, `54` aliases)
 - **Vector Embeddings & ML**: `sentence-transformers` (`all-MiniLM-L6-v2`), NumPy, Scikit-Learn, Pandas
 - **Generative AI Layer**: Google Gemini (`google-generativeai`), `python-dotenv`
 - **Document Extractors**: `pdfplumber`, `python-docx`, `docx2txt`
@@ -109,27 +109,21 @@ Target Resume (PDF/DOCX)  +  Target Job Description (Text)
 - Python 3.10+ (Python 3.12 recommended)
 - Git
 
-### 2. Installation
-```bash
+### 2. Installation (Windows PowerShell)
+```powershell
 # Clone the repository
-git clone https://github.com/Tejas190605/codexproj.git
+git clone https://github.com/Tejas190605/ResumeIQ.git
 cd ResumeIQ
 
-# Create virtual environment
-python -m venv .venv
-
-# Activate virtual environment
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-# Linux / macOS:
-source .venv/bin/activate
+# Create and activate virtual environment
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 
 # Install dependencies
 pip install -r requirements.txt
-
-# Download spaCy model
-python -m spacy download en_core_web_sm
 ```
+
+*(Linux/macOS: `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`)*
 
 ### 3. Environment Setup
 Copy `.env.example` to `.env`:
@@ -187,7 +181,7 @@ ResumeIQ/
 │   └── scanner_component.py
 ├── core/                      # NLP, ML & ATS core logic
 │   ├── parser.py              # Resume text & section extractor
-│   ├── skills.py              # spaCy skill extraction engine
+│   ├── skills.py              # Taxonomy & alias skill extractor
 │   ├── embeddings.py          # SentenceTransformers semantic engine
 │   ├── matcher.py             # Skill gap & priority matrix
 │   ├── ats.py                 # 100-point ATS scoring engine

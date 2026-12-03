@@ -4,6 +4,7 @@ Uses textwrap.dedent to guarantee zero raw HTML code block escaping.
 """
 
 import textwrap
+import html
 import streamlit as st
 from services.pdf_reader import extract_text_from_pdf
 from services.docx_reader import extract_text_from_docx
@@ -86,7 +87,7 @@ def render_resume_analysis_page():
                     f"""
                     <div style="background: rgba(45, 212, 168, 0.08); border: 1px solid rgba(45, 212, 168, 0.25); border-radius: 10px; padding: 12px 16px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
                         <div>
-                            <span style="font-size: 14px; font-weight: 600; color: #F7F8FA;">{uploaded_file.name}</span><br>
+                            <span style="font-size: 14px; font-weight: 600; color: #F7F8FA;">{html.escape(uploaded_file.name)}</span><br>
                             <span style="font-size: 12px; color: #9CA3AF;">{ext_upper} • {size_kb:.1f} KB</span>
                         </div>
                         <span style="background: rgba(45, 212, 168, 0.2); color: #2DD4A8; padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
@@ -195,8 +196,8 @@ def render_resume_analysis_page():
             st.success("Analysis complete! Explore detailed tab reports.")
             st.rerun()
 
-        except Exception as e:
-            st.error(f"Analysis Error: {str(e)}")
+        except Exception:
+            st.error("Unable to analyze this resume and job description. Please verify the file format and try again.")
 
     results = st.session_state.get("analysis_results")
     if results:

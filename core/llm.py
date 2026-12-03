@@ -44,9 +44,10 @@ def rewrite_bullet_point(original_bullet: str, jd_text: str = "") -> dict:
         if first_word in verb_upgrades:
             improved = f"{verb_upgrades[first_word]} {rest_text}"
         elif not first_word.endswith("ed"):
-            improved = f"Engineered {original_bullet[0].lower()}{original_bullet[1:]}"
+            stripped = original_bullet.strip()
+            improved = f"Engineered {stripped[0].lower()}{stripped[1:]}"
         else:
-            improved = original_bullet
+            improved = original_bullet.strip()
 
         if not any(char.isdigit() or char == "%" for char in improved):
             improved += " [Add quantitative impact, e.g., throughput, latency, or % efficiency]"
