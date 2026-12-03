@@ -1,21 +1,43 @@
 """
-Semantic similarity engine using SentenceTransformers (all-MiniLM-L6-v2).
+Semantic similarity engine using SentenceTransformers (all-MiniLM-L6-v2)
+with automatic lightweight TF-IDF fallback for constrained environments.
 """
 
+import os
 import numpy as np
 import streamlit as st
-from sentence_transformers import SentenceTransformer
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+
+def is_lightweight_mode() -> bool:
+    return os.getenv("RESUMEIQ_LIGHTWEIGHT_MODE", "false").strip().lower() in ("1", "true", "yes")
 
 
 @st.cache_resource
 def load_embedding_model():
-    """Load and cache sentence-transformers all-MiniLM-L6-v2 model."""
+    """Load and cache sentence-transformers all-MiniLM-L6-v2 model unless lightweight mode is active."""
+    if is_lightweight_mode():
+        return None
     try:
+        from sentence_transformers import SentenceTransformer
+
         model = SentenceTransformer("all-MiniLM-L6-v2")
         return model
     except Exception as e:
-        st.warning(f"Could not load SentenceTransformers model: {e}. Falling back to keyword relevance.")
+        st.warning(f"Could not load SentenceTransformers model: {e}. Falling back to TF-IDF similarity.")
         return None
+
+
+def _tfidf_similarity(text_a: str, text_b: str) -> float:
+    if not text_a.strip() or not text_b.strip():
+        return 0.0
+    try:
+        vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
+        mat = vec.fit_transform([text_a, text_b])
+        return float(cosine_similarity(mat[0:1], mat[1:2])[0][0])
+    except Exception:
+        return 0.0
 
 
 def calculate_cosine_similarity(vec1: np.ndarray, vec2: np.ndarray) -> float:
@@ -36,10 +58,28 @@ def compute_semantic_match(resume_text: str, jd_text: str, parsed_sections: dict
     """
     model = load_embedding_model()
 
-    if not model or not resume_text.strip() or not jd_text.strip():
+    if not resume_text.strip() or not jd_text.strip():
         return {
-            "overall_similarity": 50.0,
+            "overall_similarity": 0.0,
             "section_matches": {},
+            "engine": "tfidf_lightweight" if is_lightweight_mode() else "sentence_transformers",
+        }
+
+    if not model:
+        overall_sim = _tfidf_similarity(resume_text, jd_text)
+        overall_score = round(max(0.0, min(100.0, overall_sim * 100.0)), 1)
+        section_matches = {}
+        if parsed_sections:
+            skills_text = parsed_sections.get("skills", "")
+            exp_text = parsed_sections.get("experience", "")
+            if skills_text:
+                section_matches["skills_vs_jd"] = round(_tfidf_similarity(skills_text, jd_text) * 100.0, 1)
+            if exp_text:
+                section_matches["experience_vs_jd"] = round(_tfidf_similarity(exp_text, jd_text) * 100.0, 1)
+        return {
+            "overall_similarity": overall_score,
+            "section_matches": section_matches,
+            "engine": "tfidf_lightweight",
         }
 
     # Encode full texts
