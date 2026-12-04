@@ -16,6 +16,7 @@ from core.ats import calculate_ats_score
 from components.animations import render_analysis_animation
 from components.cards import render_score_ring, render_metric_card
 from utils.constants import SAMPLE_JOB_DESCRIPTIONS
+from utils.demo_library import RESUME_SCENARIOS
 
 SAMPLE_RESUME_TEXT = """
 Alex Morgan
@@ -41,21 +42,55 @@ Languages & Frameworks: Python, JavaScript, TypeScript, React, FastAPI, Django, 
 
 def render_resume_analysis_page():
     """Render Focus Mode Resume Upload & Visual Matching Laboratory."""
-    st.markdown(
-        textwrap.dedent(
-            """
-            <div style="margin-bottom: 24px;">
-                <h1 style="font-size: 32px; font-weight: 700; color: #F7F8FA; margin-bottom: 6px;">
-                    Visual Matching Laboratory
-                </h1>
-                <p style="font-size: 14px; color: #9CA3AF; margin: 0;">
-                    Focus Mode: Match your candidate profile against target job posting requirements in real-time.
-                </p>
-            </div>
-            """
-        ).strip(),
-        unsafe_allow_html=True,
-    )
+            st.markdown(
+                textwrap.dedent(
+                    """
+                    <div style="margin-bottom: 24px;">
+                        <h1 style="font-size: 32px; font-weight: 700; color: #F7F8FA; margin-bottom: 6px;">
+                            Visual Matching Laboratory
+                        </h1>
+                        <p style="font-size: 14px; color: #9CA3AF; margin: 0;">
+                            Focus Mode: Match synthetic resumes against target roles using TF-IDF lightweight similarity (internal score, not a universal employer ATS).
+                        </p>
+                    </div>
+                    """
+                ).strip(),
+                unsafe_allow_html=True,
+            )
+
+    with st.expander("Career Scenario Library (25 Synthetic Resume & Job Pairs) + Side-by-Side Comparison", expanded=True):
+        sc_labels = [f"{s['id']} — {s['role']} ({s['tier']})" for s in RESUME_SCENARIOS]
+        sc_col1, sc_col2 = st.columns([3, 1])
+        with sc_col1:
+            chosen_sc = st.selectbox("Select Career Scenario", sc_labels)
+            sc_obj = RESUME_SCENARIOS[sc_labels.index(chosen_sc)]
+            st.caption(f"Candidate: {sc_obj['candidate']} • Tier: {sc_obj['tier']}")
+        with sc_col2:
+            if st.button("Load Scenario Pair", type="primary", use_container_width=True):
+                st.session_state.sample_resume_loaded = True
+                st.session_state.resume_raw_text = sc_obj["resume"]
+                st.session_state.jd_input_text = sc_obj["jd"]
+                st.rerun()
+
+        cmp1, cmp2, cmp3 = st.columns([1.2, 1.2, 1])
+        with cmp1:
+            cand_a_lbl = st.selectbox("Compare Resume A", sc_labels, index=0, key="cmp_a")
+        with cmp2:
+            cand_b_lbl = st.selectbox("Compare Resume B", sc_labels, index=24, key="cmp_b")
+        with cmp3:
+            run_cmp = st.button("Compare Against Selected Role", use_container_width=True)
+
+        if run_cmp:
+            sa = RESUME_SCENARIOS[sc_labels.index(cand_a_lbl)]
+            sb = RESUME_SCENARIOS[sc_labels.index(cand_b_lbl)]
+            target_jd = sc_obj["jd"]
+            for tag, cand in [("Resume A", sa), ("Resume B", sb)]:
+                p_res = parse_resume(cand["resume"])
+                sk = extract_skills_from_text(cand["resume"])["flat_skills"]
+                sg = analyze_skill_gap(sk, target_jd)
+                sem = compute_semantic_match(cand["resume"], target_jd, p_res["sections"])
+                ats = calculate_ats_score(p_res, sk, sg, sem, target_jd)
+                st.write(f"**{tag} ({cand['id']} — {cand['candidate']}):** Overall `{ats['overall_score']}%` • Semantic `{sem['overall_similarity']:.1f}%` • Matched `{len(sg['matched_skills'])}` • Missing `{len(sg['missing_skills']['all'])}`")
 
     col1, col2 = st.columns([1, 1], gap="large")
 
