@@ -42,21 +42,21 @@ Languages & Frameworks: Python, JavaScript, TypeScript, React, FastAPI, Django, 
 
 def render_resume_analysis_page():
     """Render Focus Mode Resume Upload & Visual Matching Laboratory."""
-            st.markdown(
-                textwrap.dedent(
-                    """
-                    <div style="margin-bottom: 24px;">
-                        <h1 style="font-size: 32px; font-weight: 700; color: #F7F8FA; margin-bottom: 6px;">
-                            Visual Matching Laboratory
-                        </h1>
-                        <p style="font-size: 14px; color: #9CA3AF; margin: 0;">
-                            Focus Mode: Match synthetic resumes against target roles using TF-IDF lightweight similarity (internal score, not a universal employer ATS).
-                        </p>
-                    </div>
-                    """
-                ).strip(),
-                unsafe_allow_html=True,
-            )
+    st.markdown(
+        textwrap.dedent(
+            """
+            <div style="margin-bottom: 24px;">
+                <h1 style="font-size: 32px; font-weight: 700; color: #F7F8FA; margin-bottom: 6px;">
+                    Visual Matching Laboratory
+                </h1>
+                <p style="font-size: 14px; color: #9CA3AF; margin: 0;">
+                    Focus Mode: Match synthetic resumes against target roles using TF-IDF lightweight similarity (internal score, not a universal employer ATS).
+                </p>
+            </div>
+            """
+        ).strip(),
+        unsafe_allow_html=True,
+    )
 
     with st.expander("Career Scenario Library (25 Synthetic Resume & Job Pairs) + Side-by-Side Comparison", expanded=True):
         sc_labels = [f"{s['id']} — {s['role']} ({s['tier']})" for s in RESUME_SCENARIOS]
