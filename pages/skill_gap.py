@@ -3,6 +3,7 @@ Skill Gap Analysis & Topological Skill Constellation Page.
 Uses textwrap.dedent to guarantee zero raw HTML code block escaping.
 """
 
+import html
 import textwrap
 import streamlit as st
 import pandas as pd
@@ -74,17 +75,17 @@ def render_skill_gap_page():
         
         if missing["high"]:
             st.markdown("#### High Priority Gaps [Required]")
-            h_html = "".join([f'<span class="skill-chip skill-chip-missing-high">! {s}</span>' for s in missing["high"]])
+            h_html = "".join([f'<span class="skill-chip skill-chip-missing-high">! {html.escape(str(s))}</span>' for s in missing["high"]])
             st.markdown(f'<div style="margin-bottom: 12px;">{h_html}</div>', unsafe_allow_html=True)
 
         if missing["medium"]:
             st.markdown("#### Medium Priority Gaps [Secondary]")
-            m_html = "".join([f'<span class="skill-chip skill-chip-missing-med">? {s}</span>' for s in missing["medium"]])
+            m_html = "".join([f'<span class="skill-chip skill-chip-missing-med">? {html.escape(str(s))}</span>' for s in missing["medium"]])
             st.markdown(f'<div style="margin-bottom: 12px;">{m_html}</div>', unsafe_allow_html=True)
 
         if matched:
             st.markdown("#### Verified Matched Skills")
-            m_chips = "".join([f'<span class="skill-chip skill-chip-matched">✓ {s}</span>' for s in matched[:10]])
+            m_chips = "".join([f'<span class="skill-chip skill-chip-matched">✓ {html.escape(str(s))}</span>' for s in matched[:10]])
             st.markdown(f'<div style="margin-bottom: 12px;">{m_chips}</div>', unsafe_allow_html=True)
 
     st.markdown("<hr style='border-color: rgba(255,255,255,0.08); margin: 32px 0;'>", unsafe_allow_html=True)
