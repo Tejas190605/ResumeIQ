@@ -81,7 +81,7 @@ def render_resume_optimizer_page():
 
     if st.button("Rewrite & Optimize Bullet Point", use_container_width=True, type="primary"):
         with st.spinner("Optimizing bullet statement..."):
-            rewrite_res = rewrite_bullet_point(selected_bullet, jd_text, allow_external_ai=use_gemini)
+            rewrite_res = rewrite_bullet_point(selected_bullet, jd_text, use_gemini=use_gemini)
             st.session_state.current_rewrite = rewrite_res
             if rewrite_res.get("status") == "ai_generated":
                 rewrites = st.session_state.get("gemini_rewrites") or {}
@@ -119,7 +119,7 @@ def render_resume_optimizer_page():
 
     if st.button("Enhance Summary Statement", use_container_width=True, type="secondary"):
         with st.spinner("Polishing summary statement..."):
-            enhanced = enhance_summary(summary_input, target_role="Software Engineer", allow_external_ai=use_gemini)
+            enhanced = enhance_summary(summary_input, target_role="Software Engineer", use_gemini=use_gemini)
             st.session_state.enhanced_summary = enhanced
 
     if st.session_state.get("enhanced_summary"):

@@ -49,14 +49,14 @@ def render_linkedin_optimizer_page():
 
         if st.button("Generate Optimized Headline", use_container_width=True, type="primary"):
             with st.spinner("Generating headline..."):
-                opt = generate_linkedin_optimization("", "", skills_list, target_role, allow_external_ai=use_gemini)
+                opt = generate_linkedin_optimization("", "", skills_list, target_role, use_gemini=use_gemini)
                 headlines = opt.get("headlines", [])
                 st.session_state.linkedin_headline = headlines[0] if headlines else f"{target_role} | Software Development"
                 st.session_state.linkedin_mode = opt.get("mode", "deterministic_fallback")
 
         if st.button("Generate About Section", use_container_width=True, type="secondary"):
             with st.spinner("Generating About section..."):
-                opt = generate_linkedin_optimization("", "", skills_list, target_role, allow_external_ai=use_gemini)
+                opt = generate_linkedin_optimization("", "", skills_list, target_role, use_gemini=use_gemini)
                 st.session_state.linkedin_about = opt.get("about", "")
                 st.session_state.linkedin_mode = opt.get("mode", "deterministic_fallback")
 
