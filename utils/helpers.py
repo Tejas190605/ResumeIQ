@@ -3,7 +3,6 @@ Helper functions for session management, formatting, text processing, and UI uti
 """
 
 import re
-import json
 from datetime import datetime
 import streamlit as st
 
@@ -31,13 +30,22 @@ def init_session_state():
         "uploaded_file_type": None,
         "resume_raw_text": "",
         "job_description_text": "",
+        "jd_input_text": "",
         "parsed_resume": None,
         "analysis_results": None,
         "is_analyzing": False,
+        "sample_resume_loaded": False,
         "gemini_rewrites": {},
+        "current_rewrite": None,
+        "enhanced_summary": None,
         "linkedin_output": None,
+        "linkedin_headline": None,
+        "linkedin_about": None,
+        "linkedin_mode": None,
         "career_roadmap": None,
         "selected_sample_jd": None,
+        "gemini_request_count": 0,
+        "gemini_last_status": "",
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -45,24 +53,39 @@ def init_session_state():
 
 
 def reset_analysis():
-    """Reset uploaded file, job description, and analysis results."""
-    st.session_state.uploaded_file_name = None
-    st.session_state.uploaded_file_type = None
+    """Reset uploaded file, job description, optimizer outputs, and analysis results for this session."""
+    keys_to_clear = [
+        "uploaded_file_name",
+        "uploaded_file_type",
+        "parsed_resume",
+        "analysis_results",
+        "linkedin_output",
+        "career_roadmap",
+        "selected_sample_jd",
+        "current_rewrite",
+        "enhanced_summary",
+        "linkedin_headline",
+        "linkedin_about",
+        "linkedin_mode",
+        "gemini_opt_in_resume",
+        "gemini_opt_in_linkedin",
+    ]
+    for k in keys_to_clear:
+        if k in st.session_state:
+            st.session_state[k] = None
     st.session_state.resume_raw_text = ""
     st.session_state.job_description_text = ""
-    st.session_state.parsed_resume = None
-    st.session_state.analysis_results = None
+    st.session_state.jd_input_text = ""
     st.session_state.gemini_rewrites = {}
-    st.session_state.linkedin_output = None
-    st.session_state.career_roadmap = None
-    st.session_state.selected_sample_jd = None
+    st.session_state.sample_resume_loaded = False
+    st.session_state.gemini_request_count = 0
+    st.session_state.gemini_last_status = ""
 
 
 def clean_text(text: str) -> str:
     """Clean and normalize raw text extracted from documents."""
     if not text:
         return ""
-    # Normalize unicode whitespace & newlines
     text = re.sub(r"\r\n|\r", "\n", text)
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
@@ -86,7 +109,6 @@ def extract_urls(text: str) -> list[str]:
     """Extract LinkedIn, GitHub, portfolio, and other web links."""
     pattern = r"https?://(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]*)"
     urls = re.findall(pattern, text)
-    # Also catch github.com/xxx or linkedin.com/in/xxx without https
     short_pattern = r"(?:linkedin\.com/in/|github\.com/)[a-zA-Z0-9_-]+"
     short_matches = re.findall(short_pattern, text, re.IGNORECASE)
     for sm in short_matches:
@@ -99,13 +121,13 @@ def extract_urls(text: str) -> list[str]:
 def get_score_color(score: float) -> str:
     """Return theme hex color based on score value."""
     if score >= 80:
-        return "#22C55E"  # Success green
+        return "#22C55E"
     elif score >= 60:
-        return "#3B82F6"  # Primary blue
+        return "#3B82F6"
     elif score >= 40:
-        return "#F59E0B"  # Warning orange
+        return "#F59E0B"
     else:
-        return "#EF4444"  # Danger red
+        return "#EF4444"
 
 
 def get_score_badge(score: float) -> str:

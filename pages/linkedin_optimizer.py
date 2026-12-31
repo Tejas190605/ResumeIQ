@@ -4,8 +4,8 @@ Uses pure native Streamlit components for 100% clean visual rendering with zero 
 """
 
 import streamlit as st
-from core.linkedin import generate_linkedin_headline, generate_linkedin_about
-from services.gemini_service import is_gemini_available
+from core.linkedin import generate_linkedin_optimization
+from services.gemini_service import is_gemini_available, get_session_gemini_usage
 
 
 def render_linkedin_optimizer_page():
@@ -15,6 +15,17 @@ def render_linkedin_optimizer_page():
     st.markdown("---")
 
     results = st.session_state.get("analysis_results")
+    gemini_ready = is_gemini_available()
+    used, limit = get_session_gemini_usage()
+
+    use_gemini = False
+    if gemini_ready:
+        use_gemini = st.checkbox(
+            f"Optional: Use Gemini AI for non-personal/synthetic role & skills ({used}/{limit} session calls used)",
+            value=False,
+            key="linkedin_use_gemini",
+            help="Leave unchecked to generate deterministically with no external API calls.",
+        )
 
     # Candidate Name & Role Baseline
     candidate_name = "Alex Morgan"
@@ -30,20 +41,24 @@ def render_linkedin_optimizer_page():
     with col_edit:
         st.markdown("### Profile Controls")
         
-        target_role = st.text_input("Target Job Title:", value=current_role)
+        target_role = st.text_input("Target Job Title:", value=current_role, max_chars=100)
+        skills_list = results["resume_skills"]["flat_skills"] if results else ["Python", "FastAPI", "React", "Cloud Architecture"]
         
         if st.button("Generate Optimized Headline", use_container_width=True, type="primary"):
             with st.spinner("Generating headline..."):
-                skills_list = results["resume_skills"]["flat_skills"] if results else ["Python", "FastAPI", "React", "Cloud Architecture"]
-                headline = generate_linkedin_headline(target_role, skills_list)
-                st.session_state.linkedin_headline = headline
+                opt = generate_linkedin_optimization("", "", skills_list, target_role, use_gemini=use_gemini)
+                st.session_state.linkedin_headline = opt["headlines"][0] if opt.get("headlines") else f"{target_role} | Software Development"
+                st.session_state.linkedin_mode = opt.get("mode", "deterministic_fallback")
 
         if st.button("Generate About Section", use_container_width=True, type="secondary"):
             with st.spinner("Generating About section..."):
-                skills_list = results["resume_skills"]["flat_skills"] if results else ["Python", "FastAPI", "React", "Cloud Architecture"]
-                parsed_data = results["parsed"] if results else {"sections": {}}
-                about = generate_linkedin_about(target_role, skills_list, parsed_data)
-                st.session_state.linkedin_about = about
+                opt = generate_linkedin_optimization("", "", skills_list, target_role, use_gemini=use_gemini)
+                st.session_state.linkedin_about = opt.get("about", "")
+                st.session_state.linkedin_mode = opt.get("mode", "deterministic_fallback")
+
+        mode_val = st.session_state.get("linkedin_mode", "deterministic_fallback")
+        mode_text = "Gemini AI" if mode_val == "ai_generated" else "Deterministic Generator"
+        st.caption(f"Generation mode: **{mode_text}**")
 
     headline_val = st.session_state.get(
         "linkedin_headline",

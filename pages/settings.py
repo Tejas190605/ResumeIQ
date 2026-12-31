@@ -26,7 +26,7 @@ def render_settings_page():
 
     st.markdown("### 🔌 Service & API Diagnostics")
 
-    gemini_status = "Connected & Active" if is_gemini_available() else "Offline / Not Configured"
+    gemini_status = "Configured (Opt-In Only)" if is_gemini_available() else "Offline / Not Configured"
     gemini_color = "#22C55E" if is_gemini_available() else "#F59E0B"
 
     st.markdown(
@@ -39,7 +39,7 @@ def render_settings_page():
                 </span>
             </div>
             <p style="font-size: 13px; color: #A1A1AA; margin: 0;">
-                Used for AI bullet point rewrites, summary enhancement, and LinkedIn profile generation.
+                Optional for non-personal/synthetic rewrites only. Core analysis and default optimizers run deterministically without transmitting resumes.
             </p>
         </div>
         """,
@@ -51,9 +51,9 @@ def render_settings_page():
 
     unique_skills = {s for skills in SKILL_TAXONOMY.values() for s in skills}
     embed_model = load_embedding_model()
-    embed_status = "✓ SentenceTransformers Active" if embed_model is not None else "⚠ SentenceTransformers Fallback"
-    embed_color = "#22C55E" if embed_model is not None else "#F59E0B"
-    embed_detail = "all-MiniLM-L6-v2 embeddings loaded" if embed_model is not None else "Model offline — using 50.0 fallback"
+    embed_status = "✓ SentenceTransformers Active" if embed_model is not None else "✓ TF-IDF Lightweight Mode"
+    embed_color = "#22C55E" if embed_model is not None else "#4F80FF"
+    embed_detail = "all-MiniLM-L6-v2 embeddings loaded" if embed_model is not None else "Fast local TF-IDF cosine similarity active"
 
     col1, col2 = st.columns(2)
     with col1:

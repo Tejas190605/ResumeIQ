@@ -3,6 +3,8 @@ Personalized Command Center Dashboard Page for ResumeIQ — Career Intelligence 
 Uses st.html to guarantee zero raw HTML markdown code block escaping.
 """
 
+import html
+import html
 import streamlit as st
 from components.cards import (
     render_metric_card,
@@ -94,7 +96,7 @@ def render_dashboard_page():
             f"""
             <div style="margin-bottom: 24px;">
                 <h1 style="font-size: 32px; font-weight: 700; color: #F7F8FA; margin-bottom: 6px;">
-                    {greeting_title}
+                    {html.escape(greeting_title)}
                 </h1>
                 <p style="font-size: 14px; color: #9CA3AF; margin: 0;">
                     Your candidate profile demonstrates strong readiness for target role requirements.

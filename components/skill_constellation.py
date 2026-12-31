@@ -3,6 +3,7 @@ Interactive Skill Constellation & Topology Component for ResumeIQ.
 Renders topological node network with semantic status states and hover evidence.
 """
 
+import html
 import textwrap
 import streamlit.components.v1 as components
 
@@ -18,10 +19,10 @@ def render_skill_constellation(matched: list[str] = None, missing_high: list[str
         missing_med = ["AWS", "Redis"]
         additional = ["spaCy", "Pandas", "Scikit-Learn"]
 
-    matched_chips = "".join([f'<div class="node-chip chip-matched">✓ {s}</div>' for s in matched])
-    high_chips = "".join([f'<div class="node-chip chip-high">! {s}</div>' for s in missing_high])
-    med_chips = "".join([f'<div class="node-chip chip-med">? {s}</div>' for s in missing_med])
-    add_chips = "".join([f'<div class="node-chip chip-add">+ {s}</div>' for s in additional[:6]])
+    matched_chips = "".join([f'<div class="node-chip chip-matched">✓ {html.escape(str(s))}</div>' for s in matched])
+    high_chips = "".join([f'<div class="node-chip chip-high">! {html.escape(str(s))}</div>' for s in missing_high])
+    med_chips = "".join([f'<div class="node-chip chip-med">? {html.escape(str(s))}</div>' for s in missing_med])
+    add_chips = "".join([f'<div class="node-chip chip-add">+ {html.escape(str(s))}</div>' for s in additional[:6]])
 
     preview_banner = '<div style="background: rgba(245,158,11,0.1); color: #F59E0B; border: 1px solid rgba(245,158,11,0.25); padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; display: inline-block;">DEMO CONSTELLATION PREVIEW</div>' if is_preview else ''
 

@@ -3,6 +3,7 @@ Editorial Writing Workspace & Diff Component for ResumeIQ.
 Provides side-by-side bullet point comparison with change highlights and copy block.
 """
 
+import html
 import textwrap
 import streamlit.components.v1 as components
 
@@ -15,6 +16,10 @@ def render_diff_editor(original_text: str = None, improved_text: str = None, rat
         original_text = "Responsible for developing web applications using Python and React."
         improved_text = "Architected and deployed responsive full-stack web applications using Python (FastAPI) and React, reducing API response latency by 35% across 50k daily active users."
         rationale = "Replaced weak passive verb ('Responsible for developing') with active leadership verb ('Architected and deployed'), specified framework details ('FastAPI'), and added quantified outcome impact metrics ('reducing latency by 35%')."
+
+    safe_original = html.escape(str(original_text))
+    safe_improved = html.escape(str(improved_text))
+    safe_rationale = html.escape(str(rationale)) if rationale else ""
 
     preview_banner = '<div style="background: rgba(245,158,11,0.1); color: #F59E0B; border: 1px solid rgba(245,158,11,0.25); padding: 4px 12px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; display: inline-block;">DEMO DIFF WORKSPACE PREVIEW</div>' if is_preview else ''
 
@@ -83,15 +88,15 @@ def render_diff_editor(original_text: str = None, improved_text: str = None, rat
                 <div class="workspace-grid">
                     <div class="box-orig">
                         <div class="label-orig">ORIGINAL STATEMENT</div>
-                        <div style="font-size: 13px; color: #F7F8FA; line-height: 1.5;">{original_text}</div>
+                        <div style="font-size: 13px; color: #F7F8FA; line-height: 1.5;">{safe_original}</div>
                     </div>
                     <div class="box-imp">
                         <div class="label-imp">✨ ATS-OPTIMIZED REWRITE</div>
-                        <div style="font-size: 13px; color: #F7F8FA; line-height: 1.5; font-weight: 500;">{improved_text}</div>
+                        <div style="font-size: 13px; color: #F7F8FA; line-height: 1.5; font-weight: 500;">{safe_improved}</div>
                     </div>
                 </div>
 
-                {"<div class='rationale-box'><strong style='color:#F7F8FA;'>💡 Optimization Rationale:</strong> " + rationale + "</div>" if rationale else ""}
+                {"<div class='rationale-box'><strong style='color:#F7F8FA;'>💡 Optimization Rationale:</strong> " + safe_rationale + "</div>" if safe_rationale else ""}
             </div>
         </body>
         </html>

@@ -40,9 +40,11 @@ def generate_linkedin_optimization(
     about_text: str,
     top_skills: list[str],
     target_role: str = "Software Engineer",
+    use_ai: bool = False,
 ) -> dict:
     """
     Generate tailored LinkedIn profile optimizations including headlines, About section, and checklist.
+    Defaults to deterministic templates unless `use_ai=True` and Gemini is available.
     """
     top_skills = _normalize_skills(top_skills)
     skills_str = ", ".join(top_skills[:8]) if top_skills else "Python, React, System Design, SQL"
@@ -60,12 +62,12 @@ def generate_linkedin_optimization(
         f"Always eager to collaborate on complex technical challenges and continuous learning."
     )
 
-    if is_gemini_available():
+    if use_ai and is_gemini_available():
         prompt = f"""
-Current LinkedIn Headline: "{current_headline}"
-Current About Section: "{about_text}"
+Current LinkedIn Headline: "{(current_headline or '')[:200]}"
+Current About Section: "{(about_text or '')[:800]}"
 Top Candidate Skills: {skills_str}
-Target Role: "{target_role}"
+Target Role: "{(target_role or 'Software Engineer')[:120]}"
 
 Generate:
 1. Three catchy, keyword-optimized LinkedIn Headlines (separated by lines). Avoid generic buzzwords like "passionate visionary".
@@ -89,6 +91,7 @@ Format output as JSON:
                         "about": parsed.get("about", default_about),
                         "top_skills_to_add": top_skills[:10],
                         "checklist": get_linkedin_checklist(),
+                        "mode": "ai_generated",
                     }
             except Exception:
                 pass
@@ -98,21 +101,22 @@ Format output as JSON:
         "about": default_about,
         "top_skills_to_add": top_skills[:10],
         "checklist": get_linkedin_checklist(),
+        "mode": "deterministic_fallback",
     }
 
 
-def generate_linkedin_headline(target_role: str, top_skills: list[str]) -> str:
+def generate_linkedin_headline(target_role: str, top_skills: list[str], use_ai: bool = False) -> str:
     """Generate a single optimized headline string."""
     top_skills = _normalize_skills(top_skills)
-    res = generate_linkedin_optimization("", "", top_skills, target_role)
+    res = generate_linkedin_optimization("", "", top_skills, target_role, use_ai=use_ai)
     headlines = res.get("headlines", [])
     return headlines[0] if headlines else f"{target_role} | Software Development & Cloud Systems"
 
 
-def generate_linkedin_about(target_role: str, top_skills: list[str], parsed_data: dict = None) -> str:
+def generate_linkedin_about(target_role: str, top_skills: list[str], parsed_data: dict = None, use_ai: bool = False) -> str:
     """Generate an optimized About section string."""
     top_skills = _normalize_skills(top_skills)
-    res = generate_linkedin_optimization("", "", top_skills, target_role)
+    res = generate_linkedin_optimization("", "", top_skills, target_role, use_ai=use_ai)
     return res.get("about", f"Dedicated {target_role} specializing in modern software development and cloud architecture.")
 
 

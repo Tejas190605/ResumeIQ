@@ -3,6 +3,7 @@ Reusable UI card components and Score Ring for ResumeIQ — Career Intelligence 
 Uses st.html to guarantee zero raw HTML code block escaping.
 """
 
+import html
 import streamlit as st
 from utils.helpers import get_score_color, get_score_badge, clean_html
 from components.icons import get_icon_svg
@@ -19,7 +20,7 @@ def render_score_ring(score: float, title: str = "ATS Readiness Score"):
             f"""
             <div style="background: #0E1015; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px; text-align: center; margin-bottom: 24px;">
                 <div style="font-size: 11px; color: #9CA3AF; text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em; margin-bottom: 16px;">
-                    {title}
+                    {html.escape(str(title))}
                 </div>
                 <div style="position: relative; width: 140px; height: 140px; margin: 0 auto 16px auto;">
                     <svg width="140" height="140" viewBox="0 0 100 100">
@@ -56,13 +57,13 @@ def render_metric_card(title: str, value: str, subtext: str = "", icon_name: str
             f"""
             <div class="telemetry-block">
                 <div class="telemetry-label">
-                    <span>{icon_svg}</span> {title}
+                    <span>{icon_svg}</span> {html.escape(str(title))}
                 </div>
                 <div class="telemetry-value" style="color: {color};">
-                    {value}
+                    {html.escape(str(value))}
                 </div>
                 <div class="telemetry-sub">
-                    {subtext}
+                    {html.escape(str(subtext))}
                 </div>
             </div>
             """
@@ -87,12 +88,12 @@ def render_action_priority_card(index: int, priority: str, text: str, reason: st
                 <div class="opportunity-idx">{index_str}</div>
                 <div style="flex: 1;">
                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                        <span style="font-size: 14px; font-weight: 600; color: #F7F8FA;">{text}</span>
+                        <span style="font-size: 14px; font-weight: 600; color: #F7F8FA;">{html.escape(str(text))}</span>
                         <span style="background: {bg_color}; color: {border_color}; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; text-transform: uppercase;">
-                            {priority}
+                            {html.escape(str(priority))}
                         </span>
                     </div>
-                    {"<p style='font-size: 12px; color: #9CA3AF; margin: 4px 0 0 0;'>" + reason + "</p>" if reason else ""}
+                    {"<p style='font-size: 12px; color: #9CA3AF; margin: 4px 0 0 0;'>" + html.escape(str(reason)) + "</p>" if reason else ""}
                 </div>
             </div>
             """

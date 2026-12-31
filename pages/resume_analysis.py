@@ -69,7 +69,7 @@ def render_resume_analysis_page():
             if st.button("Load Scenario Pair", type="primary", use_container_width=True):
                 st.session_state.sample_resume_loaded = True
                 st.session_state.resume_raw_text = sc_obj["resume"]
-                st.session_state.jd_input_text = sc_obj["jd"]
+                st.session_state.job_description_text = sc_obj["jd"]
                 st.rerun()
 
         cmp1, cmp2, cmp3 = st.columns([1.2, 1.2, 1])
@@ -106,35 +106,47 @@ def render_resume_analysis_page():
                 st.session_state.sample_resume_loaded = True
                 st.session_state.resume_raw_text = SAMPLE_RESUME_TEXT
 
+        MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB limit
         uploaded_file = st.file_uploader(
-            "Upload Resume (PDF or DOCX)",
+            "Upload Resume (PDF or DOCX, max 5 MB)",
             type=["pdf", "docx"],
-            help="Your resume data is processed in memory and never stored permanently.",
+            help="Processed in memory for your current browser session only.",
+        )
+        st.caption(
+            "Privacy: Files are parsed in memory for this session only and are not saved to disk or shared across sessions. "
+            "Core analysis runs locally on the app server. Do not upload sensitive personal data to optional external AI features."
         )
 
         if uploaded_file:
-            resume_ready = True
-            size_kb = uploaded_file.size / 1024
-            ext_upper = uploaded_file.name.split(".")[-1].upper()
-            
-            st.markdown(
-                textwrap.dedent(
-                    f"""
-                    <div style="background: rgba(45, 212, 168, 0.08); border: 1px solid rgba(45, 212, 168, 0.25); border-radius: 10px; padding: 12px 16px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
-                        <div>
-                            <span style="font-size: 14px; font-weight: 600; color: #F7F8FA;">{html.escape(uploaded_file.name)}</span><br>
-                            <span style="font-size: 12px; color: #9CA3AF;">{ext_upper} • {size_kb:.1f} KB</span>
+            if uploaded_file.size > MAX_UPLOAD_SIZE_BYTES:
+                st.error("File exceeds the 5 MB limit. Please upload a smaller PDF or DOCX resume.")
+                resume_ready = False
+            elif uploaded_file.size == 0:
+                st.error("Uploaded file is empty. Please choose a valid PDF or DOCX file.")
+                resume_ready = False
+            else:
+                resume_ready = True
+                size_kb = uploaded_file.size / 1024
+                ext_upper = uploaded_file.name.split(".")[-1].upper()
+
+                st.markdown(
+                    textwrap.dedent(
+                        f"""
+                        <div style="background: rgba(45, 212, 168, 0.08); border: 1px solid rgba(45, 212, 168, 0.25); border-radius: 10px; padding: 12px 16px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between;">
+                            <div>
+                                <span style="font-size: 14px; font-weight: 600; color: #F7F8FA;">{html.escape(uploaded_file.name)}</span><br>
+                                <span style="font-size: 12px; color: #9CA3AF;">{html.escape(ext_upper)} • {size_kb:.1f} KB</span>
+                            </div>
+                            <span style="background: rgba(45, 212, 168, 0.2); color: #2DD4A8; padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
+                                ✓ Ready to Analyze
+                            </span>
                         </div>
-                        <span style="background: rgba(45, 212, 168, 0.2); color: #2DD4A8; padding: 2px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700;">
-                            ✓ Document Parsed
-                        </span>
-                    </div>
-                    """
-                ).strip(),
-                unsafe_allow_html=True,
-            )
-            st.session_state.uploaded_file_name = uploaded_file.name
-            st.session_state.uploaded_file_type = uploaded_file.type
+                        """
+                    ).strip(),
+                    unsafe_allow_html=True,
+                )
+                st.session_state.uploaded_file_name = uploaded_file.name
+                st.session_state.uploaded_file_type = uploaded_file.type
         elif st.session_state.get("sample_resume_loaded"):
             resume_ready = True
             st.markdown(
@@ -173,6 +185,7 @@ def render_resume_analysis_page():
             "Job Description Text:",
             value=st.session_state.get("job_description_text", ""),
             height=180,
+            max_chars=25000,
             placeholder="Paste role requirements, responsibilities, and technical stack here...",
         )
         st.session_state.job_description_text = jd_input
@@ -199,7 +212,7 @@ def render_resume_analysis_page():
 
             if uploaded_file:
                 file_bytes = uploaded_file.getvalue()
-                if uploaded_file.name.endswith(".pdf"):
+                if uploaded_file.name.lower().endswith(".pdf"):
                     raw_text = extract_text_from_pdf(file_bytes)
                 else:
                     raw_text = extract_text_from_docx(file_bytes)
@@ -240,7 +253,7 @@ def render_resume_analysis_page():
         st.markdown("### Visual Matching Laboratory Bridge")
 
         matched_list = results["skill_gap"]["matched_skills"][:5]
-        bridge_html = "".join([f'<span style="background:rgba(45,212,168,0.12); color:#2DD4A8; border:1px solid rgba(45,212,168,0.3); padding:4px 12px; border-radius:6px; font-size:12px; font-weight:600; margin:4px;">{s} ➔ Matched</span>' for s in matched_list])
+        bridge_html = "".join([f'<span style="background:rgba(45,212,168,0.12); color:#2DD4A8; border:1px solid rgba(45,212,168,0.3); padding:4px 12px; border-radius:6px; font-size:12px; font-weight:600; margin:4px;">{html.escape(str(s))} ➔ Matched</span>' for s in matched_list])
 
         st.markdown(
             textwrap.dedent(

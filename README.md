@@ -2,7 +2,10 @@
 
 > **AI-Powered Resume Analysis, ATS Scoring, Skill Gap Intelligence, and Career Roadmap Optimization.**
 
-ResumeIQ analyzes PDF and DOCX resumes against target job descriptions using boundary-guarded skill taxonomy matching, `SentenceTransformers` (`all-MiniLM-L6-v2`) semantic similarity, a transparent weighted ATS readiness formula, and optional Google Gemini rewriting with deterministic offline fallbacks.
+**Live Public App (No Login Required):** https://resumeiq-web-vin4.onrender.com  
+**Alternative Cloud Mirror:** https://resumeiq-38westsir6kbqm3ver6qvk.streamlit.app  
+
+ResumeIQ analyzes PDF and DOCX resumes against target job descriptions using boundary-guarded skill taxonomy matching, `SentenceTransformers` (`all-MiniLM-L6-v2`) semantic similarity (with fast TF-IDF fallback in lightweight cloud deployments), a transparent weighted ATS readiness formula, and optional opt-in Google Gemini rewriting with deterministic offline fallbacks.
 
 ---
 
@@ -31,7 +34,8 @@ ResumeIQ analyzes PDF and DOCX resumes against target job descriptions using bou
 - **🔍 Taxonomy & Alias Skill Engine**: Extracts and normalizes aliases (`JS` → `JavaScript`, `Postgres` → `PostgreSQL`, `K8s` → `Kubernetes`) across **161 unique canonical skills** in **14 domains** (with **54 aliases** and boundary guards for short names like `Go`, `C`, `R`).
 - **🧠 SentenceTransformers Semantic Matching**: Employs `all-MiniLM-L6-v2` embeddings to measure contextual similarity between candidate text/sections and job description requirements (with a `50.0` baseline fallback when offline).
 - **🎯 Explainable 100-Point ATS Engine**: Computes a project-defined readiness estimate across Keyword Coverage (25%), Skill Match (25%), Semantic Relevance (20%), Section Completeness (10%), Experience Relevance (10%), and Formatting Quality (10%).
-- **✨ AI Bullet & Summary Optimizer**: Enhances bullet points with anti-hallucination prompt guardrails and interactive diff preview, falling back to deterministic action-verb upgrades when `GEMINI_API_KEY` is unset.
+- **✨ AI Bullet & Summary Optimizer**: Enhances bullet points with anti-hallucination prompt guardrails, interactive diff preview, and truthful mode badges. Runs deterministically by default and only calls Gemini when explicitly opted in for reviewed non-personal/synthetic text.
+- **📄 In-Memory Resume Export**: Exports the optimized resume summary, rewritten bullet points, sections, skills, and ATS recommendations as `.docx` or `.txt` without writing files to server disk.
 - **💼 LinkedIn Profile Console**: Generates targeted headlines, About sections, and featured skill recommendations with live profile card preview.
 - **🗺️ Career Metro Roadmap**: Visualizes a 3-phase learning roadmap framed by start and target role milestones.
 
@@ -206,9 +210,11 @@ ResumeIQ/
 
 ## ⚠️ Limitations & Transparency
 
-- **Local SentenceTransformer First Load**: On initial startup, `sentence-transformers` downloads `all-MiniLM-L6-v2` (~90MB). Subsequent runs use local cached weights.
-- **LLM Rate Limits**: Gemini AI optimizations depend on Google Gemini API availability and rate limits. In offline mode, template-based enhancement recommendations are used.
-- **Document Formatting**: Highly styled multi-column PDF layouts may parse text out of natural reading order; standard single or double column resumes yield optimal results.
+- **Privacy & Session Isolation**: Uploaded resumes (max 5 MB) are parsed in memory within each user's isolated Streamlit browser session and are not saved to disk or shared across users. Session reset clears all uploaded text and generated results. Core analysis runs locally on the application server. External Gemini AI calls are disabled by default and require explicit opt-in for non-personal/synthetic text only (unpaid Gemini API tiers must not receive personal or confidential resume content).
+- **Local SentenceTransformer vs. Lightweight Mode**: On initial startup in full mode, `sentence-transformers` downloads `all-MiniLM-L6-v2` (~90MB). In memory-constrained cloud deployments (`RESUMEIQ_LIGHTWEIGHT_MODE=true`), ResumeIQ automatically uses local TF-IDF cosine similarity.
+- **LLM Rate Limits & Compliance**: Gemini AI optimizations are optional, capped per session, and depend on Google Gemini API availability and quotas. When disabled, unconfigured, or unavailable, deterministic rule-based optimizers are used.
+- **ATS Score Disclaimer**: The ATS Readiness Score is a project-defined weighted estimate for portfolio/educational guidance—not an official score from commercial ATS vendors.
+- **Document Formatting**: Highly styled multi-column PDF layouts may parse text out of natural reading order; standard single-column resumes yield the most accurate results.
 
 ---
 

@@ -3,6 +3,7 @@ Interactive Career Metro Subway Line Component for ResumeIQ.
 Renders visual subway map timeline with milestone stations and preview mode.
 """
 
+import html
 import textwrap
 import streamlit.components.v1 as components
 
@@ -38,20 +39,25 @@ def render_metro_roadmap(stages: list[dict] = None, is_preview: bool = False):
 
     for idx, stg in enumerate(stages, 1):
         c = colors[(idx - 1) % len(colors)]
-        skills_chips = "".join([f'<span style="background:{c}18; color:{c}; border: 1px solid {c}35; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-right: 4px;">{s}</span>' for s in stg.get('skills', [])])
+        skills_chips = "".join([f'<span style="background:{c}18; color:{c}; border: 1px solid {c}35; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-right: 4px;">{html.escape(str(s))}</span>' for s in stg.get('skills', [])])
+        safe_stage = html.escape(str(stg.get('stage', '')))
+        safe_time = html.escape(str(stg.get('estimated_time', '')))
+        safe_title = html.escape(str(stg.get('title', '')))
+        safe_why = html.escape(str(stg.get('why_it_matters', '')))
+        safe_proj = html.escape(str(stg.get('project_idea', '')))
         
         stops_html += f"""
         <div class="metro-stop">
             <div class="metro-node" style="border-color: {c};"></div>
             <div class="metro-card" style="border-left: 4px solid {c};">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
-                    <span style="font-size: 10px; font-weight: 700; color: {c}; text-transform: uppercase; letter-spacing: 0.05em;">● STOP {idx}: {stg['stage']}</span>
-                    <span style="background: #0E1015; border: 1px solid rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 9999px; font-size: 10px; color: #9CA3AF;">⏱️ {stg['estimated_time']}</span>
+                    <span style="font-size: 10px; font-weight: 700; color: {c}; text-transform: uppercase; letter-spacing: 0.05em;">● STOP {idx}: {safe_stage}</span>
+                    <span style="background: #0E1015; border: 1px solid rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 9999px; font-size: 10px; color: #9CA3AF;">⏱️ {safe_time}</span>
                 </div>
-                <div style="font-size: 14px; font-weight: 700; color: #F7F8FA; margin-bottom: 4px;">{stg['title']}</div>
-                <div style="font-size: 12px; color: #9CA3AF; margin-bottom: 8px;">{stg['why_it_matters']}</div>
+                <div style="font-size: 14px; font-weight: 700; color: #F7F8FA; margin-bottom: 4px;">{safe_title}</div>
+                <div style="font-size: 12px; color: #9CA3AF; margin-bottom: 8px;">{safe_why}</div>
                 <div style="margin-bottom: 8px;">{skills_chips}</div>
-                <div style="background: #0E1015; padding: 8px 12px; border-radius: 6px; font-size: 11px; color: #F7F8FA;">💡 <b>Milestone Project:</b> {stg['project_idea']}</div>
+                <div style="background: #0E1015; padding: 8px 12px; border-radius: 6px; font-size: 11px; color: #F7F8FA;">💡 <b>Milestone Project:</b> {safe_proj}</div>
             </div>
         </div>
         """

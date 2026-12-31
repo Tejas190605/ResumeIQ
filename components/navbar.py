@@ -12,7 +12,7 @@ from services.gemini_service import is_gemini_available
 def render_navbar():
     """Render top header bar with active status indicators."""
     has_api_key = is_gemini_available()
-    key_badge = "Gemini AI Active" if has_api_key else "Deterministic Engine"
+    key_badge = "Gemini Opt-In Ready" if has_api_key else "Deterministic Engine"
     key_color = "#2DD4A8" if has_api_key else "#F6B84A"
 
     st.html(

@@ -24,8 +24,8 @@ def load_embedding_model():
 
         model = SentenceTransformer("all-MiniLM-L6-v2")
         return model
-    except Exception as e:
-        st.warning(f"Could not load SentenceTransformers model: {e}. Falling back to TF-IDF similarity.")
+    except Exception:
+        st.warning("SentenceTransformers model unavailable in this environment. Using TF-IDF similarity fallback.")
         return None
 
 
